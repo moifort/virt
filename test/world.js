@@ -64,7 +64,7 @@ export function island() {
     }
   });
 
-  built = { scene, world, props, parts, scatter, seats: world.seats, plan: villagePlan() };
+  built = { scene, world, props, parts, scatter, seats: world.seats, doors: world.doors, plan: villagePlan() };
   return built;
 }
 

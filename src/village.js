@@ -86,6 +86,8 @@ class Parts {
     this.lists = new Map(Object.keys(KINDS).map((k) => [k, []]));
     this.lights = [];
     this.chimneys = [];
+    // Every house door: the middle of its threshold, the way out of it, its half width.
+    this.doors = [];
     this.frame = new THREE.Matrix4();
     this._local = new THREE.Matrix4();
     this._q = new THREE.Quaternion();
@@ -302,6 +304,11 @@ function house(parts, rng, w, d, floors, { plinth = 0, terrace = false, door = 0
   parts.onFace(0, w, d, 'box', doorX, 0.85, 0.05, 0.72, 1.45, 0.05, pick(rng, [WOOD, 0x4a7a58, 0x5a4034, 0x4a6a8a, 0x8a3a3a]));
   parts.onFace(0, w, d, 'arch', doorX, 1.58, 0.04, 0.72, 0.72, 0.05, GLASS);
   parts.onFace(0, w, d, 'box', doorX, 0.08, 0.2, 1.1, 0.16, 0.42, STONE);
+  {
+    const sill = parts.world(doorX, 0, d / 2);
+    const out = parts.world(doorX, 0, d / 2 + 1).sub(sill).normalize();
+    parts.doors.push({ x: sill.x, y: sill.y, z: sill.z, nx: out.x, nz: out.z, half: (0.95 / 2) * parts.scale });
+  }
   if (rng() < 0.45) {
     const side = doorX > 0 ? -1 : 1;
     parts.onFace(0, w, d, 'box', doorX + side * 0.72, 2.1, 0.16, 0.05, 0.05, 0.3, IRON);
@@ -766,7 +773,7 @@ function houseRows(parts, rng, lane, lanes, piazzas, placed, village, SCALE) {
  * wall where it rises, low walls beside the stairs. Street lamps, and strings of little lights
  * from one front to the one across the lane.
  */
-function laneEdges(parts, rng, lane, covered, furniture, lanes, piazzas) {
+function laneEdges(parts, rng, lane, covered, furniture, lanes, piazzas, doors) {
   const isCovered = (side, s) => covered[side].some(([a, b]) => s > a && s < b);
   // Where another lane or a square opens off this one, or a stair starts out on the paving of
   // the lane below it, no wall stands across the way.
@@ -809,6 +816,8 @@ function laneEdges(parts, rng, lane, covered, furniture, lanes, piazzas) {
         for (const side of [first, -first]) {
           const [lx, lz] = [q.x - q.tz * side * out, q.z + q.tx * side * out];
           if (lanes.some((o) => o !== lane && o.stair && laneAt(o, lx, lz).d < o.half + 0.6)) continue;
+          // Nor on a house's doorstep, between its door and the street.
+          if (onDoorstep(doors, lx, groundAt(lx, lz), lz)) continue;
           // Nor just outside a square on its level: the square's own lanterns light it.
           if (piazzas.some((pz) => Math.abs(pz.level - q.level) < 3 && Math.hypot(lx - pz.x, lz - pz.z) < pz.r + SQUARE_LIT)) continue;
           spot = [lx, lz, q];
@@ -824,6 +833,16 @@ function laneEdges(parts, rng, lane, covered, furniture, lanes, piazzas) {
       nextString = s + 8 + rng() * 6;
     }
   }
+}
+
+/** Whether a post at (x, y, z) would stand before a door: a stride out from it, a hand beyond its frame to each side. */
+function onDoorstep(doors, x, y, z) {
+  return doors.some((door) => {
+    if (Math.abs(y - door.y) > 1.5) return false;
+    const out = (x - door.x) * door.nx + (z - door.z) * door.nz;
+    const across = Math.abs((x - door.x) * -door.nz + (z - door.z) * door.nx);
+    return out > -0.3 && out < 1.7 && across < door.half + 0.45;
+  });
 }
 
 /**
@@ -1233,7 +1252,7 @@ export function buildVillages(scene, rng, animated, inspect = null) {
     const covered = new Map();
     for (const lane of streets) covered.set(lane, houseRows(parts, rng, lane, streets, squares, placed, village, SCALE));
     for (const lane of streets) {
-      laneEdges(parts, rng, lane, covered.get(lane), furniture, streets, squares);
+      laneEdges(parts, rng, lane, covered.get(lane), furniture, streets, squares, parts.doors);
       laneEnds(parts, rng, lane, streets, squares);
       if (lane.quay) quayWall(parts, rng, lane, furniture);
     }
@@ -1264,4 +1283,5 @@ export function buildVillages(scene, rng, animated, inspect = null) {
   inspect?.('village', furniture);
   scene.add(bake(furniture));
   buildSmoke(scene, rng, parts.chimneys, animated);
+  return { doors: parts.doors };
 }
