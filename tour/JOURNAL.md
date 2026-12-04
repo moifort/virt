@@ -3,6 +3,38 @@
 Newest first. Each run adds an entry: date, week, kind (and theme), sector; what it found; what
 it changed (commits); what it saw but left for later, and why; what the user turned down.
 
+## 2026-12-04 — week 49 (kind: walk; sector: hamlet) — scheduled run, on pi6
+
+- On the `claude/island-2026-12-04` branch, merged through a pull request (the user's rule of
+  2026-11-30). `bun test` green at the start with `--timeout 60000` (29 pass): at bun's 5 s
+  the first test to build the island (test/harbour) times out on this board, as in week 47;
+  CI was green. Server in tmux, pictures with headless Chromium and software WebGL
+  (`photos.mjs`, about 25 s a picture this time; no Xvfb needed for it). Thirty-four
+  pictures: the walk tour (`hamlet-walk`, eight stops, four yaws, zoom 16, pitch 0.45) and
+  two stops retaken after (`hamlet-after`).
+- Found: at the foot of the stair from the belvedere, on the lower lane, a street lamp at
+  (96.7, -21.1) standing half a metre before a house door, between the door and the lane
+  (stair-3 and lane-0-5, yaw 0). laneEdges never looked at the doors the house rows had set
+  along the lane. Measured headless: six lamps of the island so placed, five in the lanes
+  of the main village and this one.
+- Changed: f1b69fa (house() records its door, world.doors carries them to the lint; a rule
+  in test/walk, no street lamp within a stride before a door; laneEdges sends the lamp to
+  the other side or further along, same two draws of the rng per lamp).
+- Budget of the hamlet: 179 852 triangles / 5 848 objects before and after; island
+  3 161 326 triangles, 584 meshes, 99 234 instances unchanged.
+- Checked and found sound: every lane and stair of the hamlet is walked end to end by the
+  lint; both lanes end at a parapet or a house; the belvedere has its two benches and its
+  lanterns; with the view turned so a house hides the avatar, the round window opens (yaw 3
+  of every stop).
+- Seen, left alone: from yaw 2 (looking from the sea side) every stop of the hamlet shows
+  nothing but the face of the headland's cliff: the hill, not a house, hides the avatar and
+  no round window opens for the ground (a camera / cutaway matter, out of bounds for these
+  runs: for the user to decide). At the belvedere the stair's treads run on to two thirds of
+  its little floor and a lantern stands at their foot; it reads as a landing rather than a
+  lookout, a candidate for a details run. One change only, to keep the run short. Still to
+  do from earlier weeks: the light review of the lower village (week 44), the defects review
+  of the port (week 46).
+
 ## 2026-11-20 — week 47 (kind: details; sector: lower-village) — scheduled run, on pi6
 
 - First scheduled run taken on pi6 (Linux arm64 container) instead of the Mac: the server
