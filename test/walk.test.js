@@ -186,3 +186,26 @@ test("no lane's street lamp crowds the lanterns of a square", () => {
   }
   expectNone(wrong, 'lane lamps crowding a square');
 });
+
+// A door opens onto the way: nothing stands on its doorstep. A street lamp set down at the
+// side of a lane where a house's door happens to be stood a hand in front of the door, between
+// it and the street (on the hamlet's lower lane, week 49): the avatar walks past a door no one
+// could open. A lamp keeps out of the space before a door, a stride deep and a hand to each
+// side of its frame.
+const DOORSTEP = 1.5;
+test('no street lamp stands on a doorstep', () => {
+  const { props, doors } = island();
+  const wrong = [];
+  for (const lamp of props) {
+    if (lamp.name !== 'street lamp') continue;
+    const x = lamp.matrix.elements[12];
+    const z = lamp.matrix.elements[14];
+    for (const door of doors) {
+      if (Math.abs(lamp.box.min.y - door.y) > 1.5) continue;
+      const out = (x - door.x) * door.nx + (z - door.z) * door.nz;
+      const across = Math.abs((x - door.x) * -door.nz + (z - door.z) * door.nx);
+      if (out > -0.2 && out < DOORSTEP && across < door.half + 0.35) wrong.push(`${lamp.label} stands ${out.toFixed(2)} m before the door at ${spot(door.x, door.z)}`);
+    }
+  }
+  expectNone(wrong, 'street lamps on a doorstep');
+});

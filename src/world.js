@@ -102,7 +102,7 @@ export function createWorld(scene, { inspect = null } = {}) {
   }
   buildLighthouseWalk(scene, rng, animated, inspect);
   buildObservatory(scene, rng);
-  buildVillages(scene, rng, animated, inspect);
+  const { doors } = buildVillages(scene, rng, animated, inspect);
   buildEstate(scene, rng);
   buildNature(scene, rng, animated);
   buildLife(scene, rng, animated);
@@ -135,6 +135,8 @@ export function createWorld(scene, { inspect = null } = {}) {
 
   return {
     seats,
+    /** Every house door of the villages, for the world lint. */
+    doors,
     /** @param {import('./climate.js').Climate} climate the sky of the moment, for whatever lives by it */
     update(t, dt, climate) {
       for (const fn of animated) fn(t, dt, climate);
