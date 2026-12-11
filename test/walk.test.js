@@ -209,3 +209,42 @@ test('no street lamp stands on a doorstep', () => {
   }
   expectNone(wrong, 'street lamps on a doorstep');
 });
+
+// A footpath between the work areas is trodden earth (style.js paints it out to 1.5 m from its
+// axis, a ragged third of a metre either way): nothing stands on its trodden middle. The
+// agora's ring of standing stones was set every 40° with no look at where the paths leave the
+// square, and two stood in them; the atelier's patch of sunflowers was sown across the path
+// that comes to it (week 50). A path runs from the edge of one work area to the edge of the
+// next: inside an area (the agora is an open square) it leads to the door or the furniture it
+// was made for, and is left out.
+const TRODDEN = 1.1;
+test('nothing stands on the trodden middle of a footpath', () => {
+  const { props } = island();
+  const wrong = [];
+  const ends = (x, z) => ZONES.some((zn) => Math.hypot(x - zn.x, z - zn.z) < zn.r);
+  for (const prop of props) {
+    const { box } = prop;
+    if (box.max.y - box.min.y < 0.5) continue;
+    const cx = (box.min.x + box.max.x) / 2;
+    const cz = (box.min.z + box.max.z) / 2;
+    // Hung from a branch or set on a roof: over the path, not on it.
+    if (box.min.y > groundAt(cx, cz) + 0.6) continue;
+    for (const [ax, az, bx, bz] of PATHS) {
+      const len = Math.hypot(bx - ax, bz - az);
+      let hit = false;
+      for (let s = 0; s <= len && !hit; s += 0.25) {
+        const x = ax + ((bx - ax) * s) / len;
+        const z = az + ((bz - az) * s) / len;
+        if (ends(x, z)) continue;
+        const dx = Math.max(box.min.x - x, 0, x - box.max.x);
+        const dz = Math.max(box.min.z - z, 0, z - box.max.z);
+        hit = Math.hypot(dx, dz) < TRODDEN;
+      }
+      if (hit) {
+        wrong.push(`${prop.label} stands on the path from ${spot(ax, az)} to ${spot(bx, bz)}`);
+        break;
+      }
+    }
+  }
+  expectNone(wrong, 'things standing on a footpath');
+});
