@@ -3,6 +3,39 @@
 Newest first. Each run adds an entry: date, week, kind (and theme), sector; what it found; what
 it changed (commits); what it saw but left for later, and why; what the user turned down.
 
+## 2026-12-11 — week 50 (kind: defects; sector: agora) — scheduled run, on pi6
+
+- On the `claude/island-2026-12-11` branch, merged through a pull request. `bun test` green
+  at the start on its second run (30 pass; the first timed out building the island in
+  test/harbour at bun's 5 s, as in weeks 47 and 49); CI was green. Server in tmux, pictures
+  with headless Chromium and software WebGL (`photos.mjs`, about 30 s a picture). Forty-two
+  pictures: the tour (`agora-defects`, nineteen stops, yaws 0 and 2, zoom 30) and the agora
+  and atelier retaken after (`agora-after`).
+- Found: things standing on the footpaths between the work areas. Two of the agora's nine
+  standing stones, set every 40° round the square with no look at the paths, stood in the
+  mouths of the paths to the moot (2.0, -11.3) and to the focus pods (8.8, -7.4); the
+  atelier's bed of twelve sunflowers was sown across the path from the agora, three of them
+  within a metre of its axis. Scattered nature was already kept 2.6 m off the paths
+  (isWild); what the work areas set down themselves was never looked at. Measured headless.
+- Changed: 6cf8348 (a rule in test/walk, nothing above knee height on the trodden middle of
+  a footpath between the work areas; the stones step aside from the paths, same draws; the
+  sunflower bed moved to the far end of the atelier's yard, same draws).
+- Budget of the agora: 825 782 triangles / 28 620 objects before and after; island
+  3 161 326 triangles, 584 meshes, 99 234 instances unchanged.
+- Checked and found sound: no tree, boulder or bush above knee height stands within 1.2 m of
+  a path outside the work areas (what seems to stand on the road from the library to the
+  village is a maple's crown overhanging it); every path and zone is reached by the walk
+  lint.
+- Seen, left alone: inside the agora's square the painted paths run on to the trunk, and three
+  of its six benches (at 7 m) and a festoon post (at 9.4 m, on the library path's axis) stand
+  on them. The square is open ground and the agora's design is the user's; for the user to
+  decide whether the paths should stop at the square's edge. The road from the library to
+  the village starts at the library's centre and leaves through its back wall, where there is
+  no door (a design matter of a co-working place, kept as it is). Seen from yaw 2 the moot and
+  pods stops show only the cliff of the map's edge (camera, out of bounds). Still to do from
+  earlier weeks: the light review of the lower village (week 44), the defects review of the
+  port (week 46).
+
 ## 2026-12-04 — week 49 (kind: walk; sector: hamlet) — scheduled run, on pi6
 
 - On the `claude/island-2026-12-04` branch, merged through a pull request (the user's rule of
