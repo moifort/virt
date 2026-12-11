@@ -323,8 +323,10 @@ export function buildAtelier(g, rng, animated) {
   at(new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 6, 24), paint(SCREEN, { glow: true })), 0, 0, 0, proto);
   animated.push((t) => proto.rotation.set(t * 0.7, t, 0));
   for (let i = 0; i < 4; i++) at(box(0.9, 0.9, 0.9, pick(rng, [PAL.wood, PAL.ochre])), 6.5 - (i % 2), 0.75 + Math.floor(i / 2) * 0.9, 5 - (i % 2) * 0.3, g).rotation.y = rng();
-  // (Within the zone's radius, or the trees of the hillside come up through the bed.)
-  for (let i = 0; i < 12; i++) at(sunFlower(rng), 6 + (i % 4) * 1.9, 0, -8 + Math.floor(i / 4) * 1.9, g);
+  // A bed of sunflowers on the far side of the yard from the path that comes in from the agora
+  // (it was sown across it). Within the zone's radius, or the trees of the hillside come up
+  // through the bed.
+  for (let i = 0; i < 12; i++) at(sunFlower(rng), -11.3 + (i % 3) * 1.9, 0, -3.5 + Math.floor(i / 3) * 1.9, g);
   furnishAtelier(g, rng, animated);
 }
 
@@ -1277,9 +1279,17 @@ export function buildAgora(g, rng) {
     const arrow = at(solid(geo, paint([PAL.teal, PAL.coral, PAL.saffron, PAL.lilac, PAL.pink, PAL.blue][i])), 0, 1.6 + i * 0.42, 0, post);
     arrow.rotation.y = Math.atan2(-(zn.z - 4.2), zn.x - 4.2);
   });
+  // A ring of standing stones round the square, stepping aside from the paths that leave it:
+  // each keeps its whole width clear of a path's trodden earth (style.js paints it 1.5 m out).
   const rs = mulberry32(7);
+  const ways = ZONES.slice(1, -1).map((zn) => Math.atan2(zn.z, zn.x));
+  const CLEAR = 3 / 11.5;
   for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * Math.PI * 2;
+    let a = (k / 9) * Math.PI * 2;
+    for (const w of ways) {
+      const off = Math.atan2(Math.sin(a - w), Math.cos(a - w));
+      if (Math.abs(off) < CLEAR) a = w + (off < 0 ? -CLEAR : CLEAR);
+    }
     const s = at(solid(new THREE.DodecahedronGeometry(0.9 + rs() * 0.5, 0), paint(pick(rs, [0xcfc3b0, 0xb9ad9c, 0xd8cdb8]), { flat: true })), Math.cos(a) * 11.5, 0.6, Math.sin(a) * 11.5, g);
     s.scale.y = 1.6 + rs();
     s.rotation.y = rs() * 3;
